@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">תפילת הדרך</string>
+    <string name="auto_start_label">תפילת הדרך: חזרה אוטומטית אחרי הנעה</string>
+    <string name="a11y_label">תפילת הדרך: חזרה אוטומטית</string>
+    <string name="a11y_description">מאפשר למערכת להפעיל מחדש את תפילת הדרך אחרי הנעת הרכב, ולקבל את כפתורי ההגה בזמן השאלה וההשמעה בלבד. השירות לא קורא את תוכן המסך ולא מבצע שום פעולה.</string>
+</resources>

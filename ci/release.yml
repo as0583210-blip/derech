@@ -1,0 +1,80 @@
+# Builds the release APK and publishes it as a GitHub Release.
+# Runs on every push to main. A release is created only when versionName in
+# app/build.gradle.kts is new (no release named v<versionName> yet).
+# Tests are not run here and are not part of the APK.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(grep -oP 'versionCode\s*=\s*\K\d+' app/build.gradle.kts)
+          name=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          if gh release view "v$name" > /dev/null 2>&1; then
+            echo "Release v$name already exists - nothing to do (raise versionCode/versionName to publish)."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Signing key
+        if: steps.v.outputs.skip == 'false'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Missing secrets KEYSTORE_BASE64 / KEYSTORE_PASSWORD (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/derech.jks"
+          echo "DERECH_KEYSTORE=$RUNNER_TEMP/derech.jks" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        if: steps.v.outputs.skip == 'false'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.v.outputs.skip == 'false'
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build release APK
+        if: steps.v.outputs.skip == 'false'
+        env:
+          DERECH_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          # The Windows certificate settings (for NetFree) do not exist on Linux
+          sed -i '/trustStore/d' gradle.properties
+          gradle :app:assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "derech-${{ steps.v.outputs.code }}.apk"
+
+      - name: Publish release
+        if: steps.v.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          gh release create "v${{ steps.v.outputs.name }}" "derech-${{ steps.v.outputs.code }}.apk" \
+            --title "גרסה ${{ steps.v.outputs.name }}" \
+            --notes "${NOTES:-גרסה חדשה}" \
+            --target "${{ github.sha }}"

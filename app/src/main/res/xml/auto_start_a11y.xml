@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "חזרה אוטומטית (נגישות)": השירות קיים רק כדי שהמערכת תעלה את האפליקציה אחרי הנעה.
+  הוא מקבל אירועים רק מהאפליקציה עצמה (packageNames), לא קורא את תוכן המסך ולא מבצע פעולות.
+  canRequestFilterKeyEvents: בזמן שאלת תפילת הדרך וההשמעה בלבד (הדגל מופעל בקוד ומכובה מיד אחרי),
+  כפתורי המדיה של ההגה מגיעים לאפליקציה לפני נגן המוזיקה. ראה WheelButtons.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/a11y_description"
+    android:summary="@string/a11y_description"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:packageNames="com.derech.poc"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:notificationTimeout="1000"
+    android:canRetrieveWindowContent="false"
+    android:canRequestFilterKeyEvents="true" />

@@ -1,0 +1,25 @@
+# Gradle / Android Studio
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.iml
+captures/
+
+# Signing key - never upload
+*.jks
+*.keystore
+signing.properties
+derech-signing/
+
+# Tests, recorded trips, logs and dev tools stay only on this computer
+app/src/test/
+app/src/androidTest/
+trips/
+tools/
+/לוגים*/
+/תמונות/
+/CLAUDE.md
+/אפיון_*.md
+*.tgz

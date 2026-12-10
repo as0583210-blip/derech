@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- סמל האפליקציה: כביש שנמשך אל האופק, ומעליו שמש עולה -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- שמש -->
+    <path
+        android:fillColor="#F2C14E"
+        android:pathData="M42,47 A12,12 0 0,1 66,47 Z" />
+    <!-- קו האופק -->
+    <path
+        android:fillColor="#3D5A80"
+        android:pathData="M28,47 L80,47 L80,49 L28,49 Z" />
+    <!-- כביש -->
+    <path
+        android:fillColor="#E9EEF4"
+        android:pathData="M50,49 L58,49 L78,82 L30,82 Z" />
+    <!-- קו הפרדה מקווקו -->
+    <path
+        android:fillColor="#14294A"
+        android:pathData="M53.4,52 L54.6,52 L54.8,56 L53.2,56 Z M53,60 L55,60 L55.4,66 L52.6,66 Z M52.4,70 L55.6,70 L56.2,79 L51.8,79 Z" />
+</vector>
