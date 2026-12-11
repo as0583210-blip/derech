@@ -15,6 +15,7 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -47,7 +48,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/derech.jks"
           echo "DERECH_KEYSTORE=$RUNNER_TEMP/derech.jks" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         if: steps.v.outputs.skip == 'false'
         with:
           distribution: temurin
@@ -63,8 +64,11 @@ jobs:
         env:
           DERECH_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          # The Windows certificate settings (for NetFree) do not exist on Linux
+          # The Windows certificate settings (for NetFree) do not exist on Linux.
+          # That line also held the memory setting, so set memory again (without it the build runs out of memory).
           sed -i '/trustStore/d' gradle.properties
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" >> gradle.properties
+          echo "kotlin.daemon.jvmargs=-Xmx2g" >> gradle.properties
           gradle :app:assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk "derech-${{ steps.v.outputs.code }}.apk"
 
