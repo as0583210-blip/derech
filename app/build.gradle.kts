@@ -27,8 +27,8 @@ android {
         minSdk = 29          // אנדרואיד 10
         targetSdk = 35
         // לפרסום גרסה חדשה: להעלות את שני המספרים, ולהריץ publish.bat
-        versionCode = 16
-        versionName = "0.16"
+        versionCode = 17
+        versionName = "0.17"
         // המאגר ב-GitHub שממנו האפליקציה בודקת עדכונים
         buildConfigField("String", "UPDATE_REPO", "\"as0583210-blip/derech\"")
     }

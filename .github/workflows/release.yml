@@ -71,6 +71,7 @@ jobs:
           echo "kotlin.daemon.jvmargs=-Xmx2g" >> gradle.properties
           gradle :app:assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk "derech-${{ steps.v.outputs.code }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk derech.apk
 
       - name: Publish release
         if: steps.v.outputs.skip == 'false'
@@ -78,7 +79,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ github.event.head_commit.message }}
         run: |
-          gh release create "v${{ steps.v.outputs.name }}" "derech-${{ steps.v.outputs.code }}.apk" \
+          gh release create "v${{ steps.v.outputs.name }}" "derech-${{ steps.v.outputs.code }}.apk" derech.apk \
             --title "גרסה ${{ steps.v.outputs.name }}" \
             --notes "${NOTES:-גרסה חדשה}" \
             --target "${{ github.sha }}"
